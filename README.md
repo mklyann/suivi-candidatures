@@ -1,5 +1,7 @@
 # Suivi des candidatures
 
+**Démo en ligne : [suivi-candidatures-ivory.vercel.app](https://suivi-candidatures-ivory.vercel.app)** — données d'exemple, rien à installer.
+
 **Arrêtez de chercher dans vos mails à qui vous avez déjà postulé.**
 
 Quand on cherche une alternance, on envoie des dizaines de candidatures. Au bout de deux semaines, plus personne ne sait où il en est : l'entreprise a-t-elle répondu ? C'était pour un stage ou une alternance ? L'entretien, c'est mardi ou mercredi ? Et ce recruteur, il faudrait le relancer, mais à quelle adresse ?
@@ -37,7 +39,9 @@ L'interface passe en thème sombre si votre ordinateur l'est.
 
 ## L'essayer en deux minutes
 
-Il faut [Node.js](https://nodejs.org) installé, puis :
+**Démo en ligne : [suivi-candidatures-ivory.vercel.app](https://suivi-candidatures-ivory.vercel.app)** — données d'exemple, rien à installer.
+
+Pour lancer le projet en local, il faut [Node.js](https://nodejs.org) installé, puis :
 
 ```bash
 git clone https://github.com/mklyann/suivi-candidatures.git
