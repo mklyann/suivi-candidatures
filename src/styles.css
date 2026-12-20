@@ -34,7 +34,6 @@
     --danger: #f06b73;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
     --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.6);
-    --s-a_envoyer: #8a94a6;
     --s-envoyee: #6d8cff;
     --s-entretien: #e3a63b;
     --s-offre: #3fbf86;
@@ -488,6 +487,7 @@ h2 {
   font-size: 12.5px;
   font-weight: 500;
   white-space: nowrap;
+  background: color-mix(in srgb, currentColor 14%, transparent);
 }
 
 .badge::before,
@@ -505,18 +505,6 @@ h2 {
 .status-entretien { color: var(--s-entretien); }
 .status-offre { color: var(--s-offre); }
 .status-refusee { color: var(--s-refusee); }
-
-.badge.status-a_envoyer { background: color-mix(in srgb, var(--s-a_envoyer) 14%, transparent); }
-.badge.status-envoyee { background: color-mix(in srgb, var(--s-envoyee) 14%, transparent); }
-.badge.status-entretien { background: color-mix(in srgb, var(--s-entretien) 14%, transparent); }
-.badge.status-offre { background: color-mix(in srgb, var(--s-offre) 14%, transparent); }
-.badge.status-refusee { background: color-mix(in srgb, var(--s-refusee) 14%, transparent); }
-
-.dot.status-a_envoyer { background: var(--s-a_envoyer); }
-.dot.status-envoyee { background: var(--s-envoyee); }
-.dot.status-entretien { background: var(--s-entretien); }
-.dot.status-offre { background: var(--s-offre); }
-.dot.status-refusee { background: var(--s-refusee); }
 
 .pill {
   display: inline-block;
