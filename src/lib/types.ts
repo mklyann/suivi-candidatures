@@ -14,6 +14,9 @@ export const STATUS_LABELS: Record<Status, string> = {
   refusee: "Refusée",
 };
 
+export const SOURCES = ["LinkedIn", "Indeed", "Hellowork", "Welcome to the Jungle", "Site de l'entreprise", "Candidature spontanée", "Autre"] as const;
+export type Source = (typeof SOURCES)[number];
+
 export const INTERVIEW_FORMATS = ["Téléphone", "Visio", "Sur place", "Test technique"] as const;
 export type InterviewFormat = (typeof INTERVIEW_FORMATS)[number];
 
@@ -26,6 +29,7 @@ export interface Application {
   email: string;
   contactName: string;
   offerUrl: string;
+  source: Source | "";
   appliedOn: string;
   status: Status;
   responseOn: string;
@@ -47,6 +51,7 @@ export function emptyDraft(): ApplicationDraft {
     email: "",
     contactName: "",
     offerUrl: "",
+    source: "",
     appliedOn: todayIso(),
     status: "envoyee",
     responseOn: "",

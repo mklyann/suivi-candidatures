@@ -12,6 +12,7 @@ function daysFromNow(days: number, hour?: number): string {
 const drafts: ApplicationDraft[] = [
   {
     company: "Nexadata",
+    source: "LinkedIn",
     position: "Développeur full-stack",
     contract: "Alternance",
     location: "Paris",
@@ -27,6 +28,7 @@ const drafts: ApplicationDraft[] = [
   },
   {
     company: "Banque Horizon",
+    source: "Indeed",
     position: "Data analyst",
     contract: "Alternance",
     location: "La Défense",
@@ -42,6 +44,7 @@ const drafts: ApplicationDraft[] = [
   },
   {
     company: "Studio Lumen",
+    source: "Indeed",
     position: "Développeur front-end",
     contract: "Stage",
     location: "Lyon",
@@ -57,6 +60,7 @@ const drafts: ApplicationDraft[] = [
   },
   {
     company: "Transitio",
+    source: "LinkedIn",
     position: "Ingénieur logiciel junior",
     contract: "CDI",
     location: "Nantes",
@@ -72,6 +76,7 @@ const drafts: ApplicationDraft[] = [
   },
   {
     company: "Optima Conseil",
+    source: "Site de l'entreprise",
     position: "Développeur Python",
     contract: "Alternance",
     location: "Paris",
@@ -87,6 +92,7 @@ const drafts: ApplicationDraft[] = [
   },
   {
     company: "GreenGrid",
+    source: "Hellowork",
     position: "Assistant chef de projet IT",
     contract: "CDD",
     location: "Bordeaux",
