@@ -17,11 +17,15 @@ export function upcomingInterviews(apps: Application[], now = new Date()): Appli
 export interface Stats {
   total: number;
   sent: number;
+  answered: number;
+  interviewed: number;
   responseRate: number;
   interviewRate: number;
   byStatus: Record<Status, number>;
   byContract: Record<Contract, number>;
   averageResponseDays: number | null;
+  timedResponses: number;
+  byChannel: { channel: string; sent: number; answered: number }[];
   followUps: number;
 }
 
@@ -42,14 +46,28 @@ export function computeStats(apps: Application[], now = new Date()): Stats {
     (a) => a.status === "entretien" || a.status === "offre" || a.interviewAt,
   ).length;
 
+  const channels = new Map<string, { channel: string; sent: number; answered: number }>();
+  for (const app of apps) {
+    if (app.status === "a_envoyer") continue;
+    const channel = app.source || "Non renseignée";
+    const row = channels.get(channel) ?? { channel, sent: 0, answered: 0 };
+    row.sent++;
+    if (app.status !== "envoyee") row.answered++;
+    channels.set(channel, row);
+  }
+
   return {
     total: apps.length,
     sent,
+    answered,
+    interviewed: reachedInterview,
     responseRate: sent ? answered / sent : 0,
     interviewRate: sent ? reachedInterview / sent : 0,
     byStatus,
     byContract,
     averageResponseDays: delays.length ? delays.reduce((s, d) => s + d, 0) / delays.length : null,
+    timedResponses: delays.length,
+    byChannel: [...channels.values()].sort((a, b) => b.sent - a.sent),
     followUps: apps.filter((a) => needsFollowUp(a, now)).length,
   };
 }

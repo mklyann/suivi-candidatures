@@ -44,6 +44,15 @@ describe("computeStats", () => {
     expect(stats.sent).toBe(3);
   });
 
+  it("compte les réponses par canal, sans les brouillons", () => {
+    const withSource = computeStats([...apps.slice(0, 3).map((a) => ({ ...a, source: "LinkedIn" as const })), apps[3]], now);
+    expect(withSource.byChannel).toEqual([
+      { channel: "LinkedIn", sent: 2, answered: 1 },
+      { channel: "Non renseignée", sent: 1, answered: 1 },
+    ]);
+    expect([stats.answered, stats.interviewed, stats.timedResponses]).toEqual([2, 1, 2]);
+  });
+
   it("calcule les taux sur les candidatures envoyées", () => {
     expect(stats.responseRate).toBeCloseTo(2 / 3);
     expect(stats.interviewRate).toBeCloseTo(1 / 3);
