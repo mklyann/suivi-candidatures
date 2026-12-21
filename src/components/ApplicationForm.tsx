@@ -5,6 +5,7 @@ import {
   CONTRACTS,
   emptyDraft,
   INTERVIEW_FORMATS,
+  SOURCES,
   Status,
   STATUS_LABELS,
   STATUSES,
@@ -35,11 +36,33 @@ export default function ApplicationForm({ initial, onSave, onClose, onDelete }: 
   const [importError, setImportError] = useState("");
   const [importNote, setImportNote] = useState("");
 
-  async function importMail() {
+  const [aiReady, setAiReady] = useState(false);
+  const importOpen = mail !== null;
+
+  useEffect(() => {
+    if (!importOpen) return;
+    fetch("/api/extraire")
+      .then((r) => r.json())
+      .then((d) => setAiReady(d.ia === true))
+      .catch(() => setAiReady(false));
+  }, [importOpen]);
+
+  function fill(fiche: Partial<ApplicationDraft>, how: string) {
+    const found = Object.keys(fiche).length;
+    setDraft((d) => ({ ...d, ...fiche }));
+    setErrors({});
+    setImportNote(
+      found
+        ? `${found} champ${found > 1 ? "s" : ""} rempli${found > 1 ? "s" : ""} ${how}. Vérifiez-les avant d'enregistrer.`
+        : "Rien de reconnu dans ce mail. Remplissez la fiche à la main.",
+    );
+    setMail(null);
+  }
+
+  // N'envoie le mail à Anthropic que sur ce clic explicite ; sinon tout se passe dans le navigateur.
+  async function importWithAi() {
     setImporting(true);
     setImportError("");
-    let fiche: Partial<ApplicationDraft> | undefined;
-    let failed = false;
     try {
       const res = await fetch("/api/extraire", {
         method: "POST",
@@ -47,21 +70,10 @@ export default function ApplicationForm({ initial, onSave, onClose, onDelete }: 
         body: JSON.stringify({ mail }),
       });
       const data = await res.json().catch(() => ({}));
-      if (res.ok && data.fiche) fiche = data.fiche;
-      // Une erreur venue de l'IA est montrée ; sans IA configurée (501) ou sans serveur, on lit le mail ici.
-      else if (data.error && res.status !== 501) {
-        setImportError(data.error);
-        failed = true;
-      }
+      if (res.ok && data.fiche) fill(data.fiche, "par l'IA");
+      else setImportError(data.error ?? "L'analyse par l'IA a échoué. Utilisez la lecture dans le navigateur.");
     } catch {
-      // Pas de serveur (npm run dev, hors ligne) : on lit le mail dans le navigateur.
-    }
-    if (!fiche && !failed) fiche = extractFromMail(mail ?? "", todayIso());
-    if (fiche) {
-      const found = Object.keys(fiche).length;
-      setDraft((d) => ({ ...d, ...fiche }));
-      setImportNote(found ? `${found} champ${found > 1 ? "s" : ""} rempli${found > 1 ? "s" : ""} depuis le mail. Vérifiez-les avant d'enregistrer.` : "Rien de reconnu dans ce mail. Remplissez la fiche à la main.");
-      setMail(null);
+      setImportError("Serveur injoignable. Utilisez la lecture dans le navigateur.");
     }
     setImporting(false);
   }
@@ -91,6 +103,7 @@ export default function ApplicationForm({ initial, onSave, onClose, onDelete }: 
 
   function set<K extends keyof ApplicationDraft>(key: K, value: ApplicationDraft[K]) {
     setDraft((d) => ({ ...d, [key]: value }));
+    setErrors(({ [key]: _, ...rest }) => rest);
   }
 
   function validate(): Record<string, string> {
@@ -154,14 +167,28 @@ export default function ApplicationForm({ initial, onSave, onClose, onDelete }: 
                   autoFocus
                 />
               </label>
-              <p className="muted small">Le mail est lu dans votre navigateur. Si l'IA est activée sur ce site, il est envoyé à Claude (Anthropic) pour une analyse plus fine.</p>
+              <p className="muted small">
+                {aiReady
+                  ? "Deux lectures possibles : dans votre navigateur, sans rien envoyer, ou par l'IA Claude, qui comprend mieux les mails inhabituels mais reçoit le texte chez Anthropic."
+                  : "Le mail est lu dans votre navigateur. Rien n'est envoyé."}
+              </p>
               {importError && <p className="field-error">{importError}</p>}
               <div className="import-actions">
                 <button type="button" className="btn ghost" onClick={() => setMail(null)}>
                   Annuler
                 </button>
-                <button type="button" className="btn primary" onClick={importMail} disabled={importing || mail.trim().length < 30}>
-                  {importing ? "Analyse en cours..." : "Remplir la fiche"}
+                {aiReady && (
+                  <button type="button" className="btn ghost" onClick={importWithAi} disabled={importing || mail.trim().length < 30}>
+                    {importing ? "Analyse en cours..." : "Envoyer à l'IA"}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="btn primary"
+                  onClick={() => fill(extractFromMail(mail, todayIso()), "depuis le mail")}
+                  disabled={importing || mail.trim().length < 30}
+                >
+                  Remplir la fiche
                 </button>
               </div>
             </div>
@@ -194,7 +221,15 @@ export default function ApplicationForm({ initial, onSave, onClose, onDelete }: 
               <Field label="Ville">
                 <input value={draft.location} onChange={(e) => set("location", e.target.value)} />
               </Field>
-              <Field label="Lien de l'offre" wide>
+              <Field label="Trouvée sur">
+                <select value={draft.source} onChange={(e) => set("source", e.target.value as ApplicationDraft["source"])}>
+                  <option value="">Non renseigné</option>
+                  {SOURCES.map((s) => (
+                    <option key={s}>{s}</option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="Lien de l'offre">
                 <input
                   type="url"
                   placeholder="https://"
