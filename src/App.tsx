@@ -10,6 +10,8 @@ import Dashboard from "./components/Dashboard";
 import ApplicationList from "./components/ApplicationList";
 import Board from "./components/Board";
 import ApplicationForm from "./components/ApplicationForm";
+import Welcome from "./components/Welcome";
+import { loadApplications } from "./lib/storage";
 
 type View = "dashboard" | "list" | "board";
 
@@ -18,6 +20,8 @@ const VIEWS: [View, string][] = [
   ["list", "Candidatures"],
   ["board", "Étapes"],
 ];
+
+const WELCOME_KEY = "suivi-candidatures:accueil";
 
 type Editing = { mode: "new" } | { mode: "edit"; app: Application } | null;
 
@@ -29,6 +33,23 @@ export default function App() {
   const [removed, setRemoved] = useState<Application | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const pdfInput = useRef<HTMLInputElement>(null);
+  // Première visite : rien d'enregistré et carte d'accueil jamais fermée.
+  const [welcome, setWelcome] = useState(() => {
+    try {
+      return !localStorage.getItem(WELCOME_KEY) && loadApplications() === null;
+    } catch {
+      return false;
+    }
+  });
+
+  function closeWelcome() {
+    setWelcome(false);
+    try {
+      localStorage.setItem(WELCOME_KEY, "1");
+    } catch {
+      return;
+    }
+  }
   const menu = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -114,6 +135,7 @@ export default function App() {
               className={view === key ? "tab active" : "tab"}
               onClick={() => setView(key)}
               aria-current={view === key ? "page" : undefined}
+              data-tour={key === "board" ? "etapes" : undefined}
             >
               {label}
             </button>
@@ -122,7 +144,7 @@ export default function App() {
 
         <div className="topbar-actions">
           <div className="menu" ref={menu}>
-            <button className="btn ghost" onClick={() => setMenuOpen((o) => !o)} aria-expanded={menuOpen}>
+            <button className="btn ghost" onClick={() => setMenuOpen((o) => !o)} aria-expanded={menuOpen} data-tour="import">
               Importer / exporter
             </button>
             {menuOpen && (
@@ -181,7 +203,7 @@ export default function App() {
               }}
             />
           </div>
-          <button className="btn primary" onClick={() => setEditing({ mode: "new" })}>
+          <button className="btn primary" onClick={() => setEditing({ mode: "new" })} data-tour="nouvelle">
             Nouvelle candidature
           </button>
         </div>
@@ -192,6 +214,16 @@ export default function App() {
         {view === "list" && <ApplicationList apps={apps} onOpen={open} />}
         {view === "board" && <Board apps={apps} onOpen={open} onMove={move} />}
       </main>
+
+      {welcome && (
+        <Welcome
+          onClose={closeWelcome}
+          onStartEmpty={() => {
+            setApps([]);
+            closeWelcome();
+          }}
+        />
+      )}
 
       {editing && (
         <ApplicationForm
