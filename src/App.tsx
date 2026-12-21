@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Application } from "./lib/types";
+import { Application, emptyDraft } from "./lib/types";
+import { parseJobBoardText, pdfToText } from "./lib/jobBoards";
 import { toCsv } from "./lib/csv";
 import { parseApplications } from "./lib/storage";
 import { todayIso } from "./lib/dates";
@@ -27,6 +28,7 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [removed, setRemoved] = useState<Application | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const pdfInput = useRef<HTMLInputElement>(null);
   const menu = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -71,6 +73,30 @@ export default function App() {
     setMenuOpen(false);
   }
 
+  async function importPdf(file: File) {
+    setMenuOpen(false);
+    try {
+      const known = new Set(apps.map((a) => `${a.company}|${a.position}`.toLowerCase()));
+      const found = parseJobBoardText(await pdfToText(file), todayIso());
+      const fresh = found.filter((f) => !known.has(`${f.company}|${f.position}`.toLowerCase()));
+      if (!found.length) {
+        alert("Aucune candidature trouvée. Enregistrez en PDF la page « Mes candidatures » d'Indeed ou de Hellowork depuis le navigateur (Imprimer, puis Enregistrer au format PDF).");
+      } else if (!fresh.length) {
+        alert(`Les ${found.length} candidatures de ce PDF sont déjà dans la liste.`);
+      } else {
+        const list = fresh.slice(0, 12).map((f) => `- ${f.position}, ${f.company}`).join("\n");
+        const more = fresh.length > 12 ? `\n... et ${fresh.length - 12} autres` : "";
+        const dup = found.length - fresh.length;
+        const skipped = dup ? `\n\n${dup > 1 ? `${dup} déjà présentes seront ignorées` : "1 déjà présente sera ignorée"}.` : "";
+        if (confirm(`Ajouter ${fresh.length} candidature${fresh.length > 1 ? "s" : ""} ?\n\n${list}${more}${skipped}`)) {
+          fresh.reverse().forEach((f) => add({ ...emptyDraft(), ...f }));
+        }
+      }
+    } catch {
+      alert("Ce fichier n'a pas pu être lu comme un PDF.");
+    }
+  }
+
   const stamp = todayIso();
 
   return (
@@ -111,6 +137,7 @@ export default function App() {
                 >
                   Sauvegarder (JSON)
                 </button>
+                <button onClick={() => pdfInput.current?.click()}>Importer un PDF Indeed ou Hellowork</button>
                 <button onClick={() => fileInput.current?.click()}>Restaurer une sauvegarde</button>
                 <button
                   onClick={() => {
@@ -139,6 +166,17 @@ export default function App() {
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 if (file) importFile(file);
+                e.target.value = "";
+              }}
+            />
+            <input
+              ref={pdfInput}
+              type="file"
+              accept="application/pdf"
+              hidden
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) importPdf(file);
                 e.target.value = "";
               }}
             />
