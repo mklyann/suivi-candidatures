@@ -13,6 +13,7 @@ const COLUMNS: [keyof Application, string][] = [
   ["contactName", "Contact"],
   ["email", "Email"],
   ["offerUrl", "Offre"],
+  ["source", "Source"],
   ["notes", "Notes"],
 ];
 
