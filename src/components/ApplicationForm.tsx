@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import {
   Application,
   ApplicationDraft,
@@ -27,9 +27,23 @@ function toDraft(app?: Application): ApplicationDraft {
 export default function ApplicationForm({ initial, onSave, onClose, onDelete }: Props) {
   const [draft, setDraft] = useState<ApplicationDraft>(() => toDraft(initial));
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const dialog = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return onClose();
+      if (e.key !== "Tab" || !dialog.current) return;
+      const focusable = dialog.current.querySelectorAll<HTMLElement>("input, select, textarea, button, a[href]");
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
     window.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     return () => {
@@ -66,7 +80,15 @@ export default function ApplicationForm({ initial, onSave, onClose, onDelete }: 
 
   return (
     <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <form className="modal" onSubmit={submit} noValidate aria-labelledby="form-title">
+      <form
+        ref={dialog}
+        className="modal"
+        onSubmit={submit}
+        noValidate
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="form-title"
+      >
         <header className="modal-head">
           <h2 id="form-title">{initial ? initial.company : "Nouvelle candidature"}</h2>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Fermer">
@@ -185,7 +207,7 @@ export default function ApplicationForm({ initial, onSave, onClose, onDelete }: 
             <button
               type="button"
               className="btn ghost danger"
-              onClick={() => confirm(`Supprimer la candidature chez ${initial?.company} ?`) && onDelete()}
+              onClick={onDelete}
             >
               Supprimer
             </button>
