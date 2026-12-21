@@ -68,7 +68,7 @@ function parseIndeed(lines: string[], today: string): Found[] {
         : /offre/i.test(statusLine)
           ? "offre"
           : "envoyee";
-    const app: Found = { position, company: rest[rest.length - 2], location: rest[rest.length - 1], status };
+    const app: Found = { position, company: rest[rest.length - 2], location: rest[rest.length - 1], status, source: "Indeed" };
     const appliedOn = parseDay(sentLine.replace(/^Candidature envoyée sur Indeed/i, ""), today);
     if (appliedOn) app.appliedOn = appliedOn;
     const contract = contractOf(position);
@@ -102,7 +102,7 @@ function parseHellowork(items: PdfItem[]): Found[] {
           .trim();
       const [position, company, contractCell, id] = [1, 2, 3, 5].map(cell);
       if (!position || !company) return;
-      const app: Found = { position, company, appliedOn: parseDay(d.str, "")!, status: "envoyee" };
+      const app: Found = { position, company, appliedOn: parseDay(d.str, "")!, status: "envoyee", source: "Hellowork" };
       const contract = contractOf(position, contractCell);
       if (contract) app.contract = contract;
       if (/^\d+$/.test(id)) app.offerUrl = `https://www.hellowork.com/fr-fr/emplois/${id}.html`;

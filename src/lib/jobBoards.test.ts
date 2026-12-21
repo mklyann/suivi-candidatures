@@ -33,9 +33,9 @@ Lyon (69)
 Mettre à jour le statut
 Parcourir les emplois`;
     expect(parseJobBoard(asLines(text), today)).toEqual([
-      { position: "Agent d'accueil H/F – CDD – Débutants acceptés", company: "Nova Services", location: "Roissy-en-France (95)", status: "envoyee", appliedOn: "2026-12-11", contract: "CDD" },
-      { position: "Vendeur polyvalent H/F", company: "Boulangerie Martin", location: "Paris (75)", status: "refusee", appliedOn: "2026-11-18" },
-      { position: "Stage ou alternance - Développeur web", company: "Studio Lumen", location: "Lyon (69)", status: "envoyee", appliedOn: "2026-07-06", contract: "Alternance" },
+      { position: "Agent d'accueil H/F – CDD – Débutants acceptés", company: "Nova Services", location: "Roissy-en-France (95)", status: "envoyee", appliedOn: "2026-12-11", contract: "CDD", source: "Indeed" },
+      { position: "Vendeur polyvalent H/F", company: "Boulangerie Martin", location: "Paris (75)", status: "refusee", appliedOn: "2026-11-18", source: "Indeed" },
+      { position: "Stage ou alternance - Développeur web", company: "Studio Lumen", location: "Lyon (69)", status: "envoyee", appliedOn: "2026-07-06", contract: "Alternance", source: "Indeed" },
     ]);
   });
 
@@ -51,8 +51,8 @@ Parcourir les emplois`;
       cell("Total : 2 candidatures", 451, 600),
     ];
     expect(parseJobBoard(items, today)).toEqual([
-      { position: "Vendeur en Alternance H/F", company: "Maison Lambert", appliedOn: "2026-12-17", status: "envoyee", contract: "Alternance", offerUrl: "https://www.hellowork.com/fr-fr/emplois/86062327.html" },
-      { position: "Employé Commercial H/F", company: "Nexadata", appliedOn: "2026-12-02", status: "envoyee", contract: "CDI", offerUrl: "https://www.hellowork.com/fr-fr/emplois/82197374.html" },
+      { position: "Vendeur en Alternance H/F", company: "Maison Lambert", appliedOn: "2026-12-17", status: "envoyee", contract: "Alternance", offerUrl: "https://www.hellowork.com/fr-fr/emplois/86062327.html", source: "Hellowork" },
+      { position: "Employé Commercial H/F", company: "Nexadata", appliedOn: "2026-12-02", status: "envoyee", contract: "CDI", offerUrl: "https://www.hellowork.com/fr-fr/emplois/82197374.html", source: "Hellowork" },
     ]);
   });
 
