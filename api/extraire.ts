@@ -71,7 +71,7 @@ function tooMany(ip: string) {
 const reply = (status: number, body: unknown) => Response.json(body, { status });
 
 export async function POST(request: Request) {
-  if (!process.env.ANTHROPIC_API_KEY) return reply(500, { error: "L'import par mail n'est pas configuré sur ce serveur." });
+  if (!process.env.ANTHROPIC_API_KEY) return reply(501, { error: "L'IA n'est pas configurée sur ce serveur." });
   if (tooMany(request.headers.get("x-forwarded-for")?.split(",")[0] ?? "inconnu")) {
     return reply(429, { error: "Trop d'imports en une heure. Réessayez plus tard." });
   }
