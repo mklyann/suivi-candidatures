@@ -24,11 +24,11 @@ La vue par étapes range les candidatures en colonnes, de « À envoyer » à «
 
 ## Importer depuis un mail
 
-Dans « Nouvelle candidature », le bouton « Importer depuis un mail » remplit la fiche à partir d'un mail collé : une candidature envoyée, un accusé de réception, une convocation, un refus ou une offre. L'IA (Claude, d'Anthropic) relève l'entreprise, le poste, le contrat, le contact, les dates et le statut, et laisse vide ce que le mail ne dit pas. On relit la fiche avant de l'enregistrer.
+Dans « Nouvelle candidature », le bouton « Importer depuis un mail » remplit la fiche à partir d'un mail collé : une candidature envoyée, un accusé de réception, une convocation, un refus ou une offre. L'application relève l'entreprise (d'après le domaine de l'email ou la formule « chez ... »), le poste, le contrat, le contact, la date et le format d'un entretien, et le statut d'après des formules comme « malheureusement » ou « vous rencontrer ». Cette lecture se fait dans le navigateur, sans IA et sans frais. Si une clé Claude est configurée sur le serveur, l'IA d'Anthropic prend le relais et comprend aussi les mails moins classiques. Dans les deux cas, on relit la fiche avant de l'enregistrer.
 
 ## Où sont les données
 
-Dans votre navigateur. Il n'y a pas de compte. Seul le texte d'un mail importé passe par le serveur, le temps de l'analyse, et il n'est pas conservé. Pour changer d'ordinateur ou garder une copie, le menu « Importer / exporter » télécharge une sauvegarde, et l'export CSV s'ouvre dans Excel.
+Dans votre navigateur. Il n'y a pas de compte. Un mail importé est lu dans le navigateur. Il ne passe par le serveur que si l'IA est activée, le temps de l'analyse, et il n'est pas conservé. Pour changer d'ordinateur ou garder une copie, le menu « Importer / exporter » télécharge une sauvegarde, et l'export CSV s'ouvre dans Excel.
 
 L'interface suit le thème clair ou sombre de votre système.
 
@@ -47,9 +47,9 @@ L'application s'ouvre sur http://localhost:5173 avec quelques candidatures d'exe
 
 ## Technique
 
-L'interface est en React et TypeScript, avec Vite pour le développement et le build. Le CSS est écrit à la main, sans bibliothèque. Vitest teste la logique : les statistiques, la détection des relances, l'export CSV, la lecture des sauvegardes et le contrôle des fiches renvoyées par l'IA.
+L'interface est en React et TypeScript, avec Vite pour le développement et le build. Le CSS est écrit à la main, sans bibliothèque. Vitest teste la logique : les statistiques, la détection des relances, l'export CSV, la lecture des sauvegardes, la lecture des mails et le contrôle des fiches renvoyées par l'IA.
 
-L'import par mail passe par une fonction serverless Vercel (`api/extraire.ts`) qui appelle l'API Claude avec une sortie JSON imposée, puis vérifie chaque champ avant de le renvoyer. Elle a besoin de la variable d'environnement `ANTHROPIC_API_KEY`. En local, `npm run dev` ne lance pas cette fonction : utilisez `vercel dev` pour la tester.
+L'import par mail passe par une fonction serverless Vercel (`api/extraire.ts`) qui appelle l'API Claude avec une sortie JSON imposée, puis vérifie chaque champ avant de le renvoyer. Elle ne sert que si la variable d'environnement `ANTHROPIC_API_KEY` est définie. Sinon, ou en local avec `npm run dev`, le mail est lu par `src/lib/extraction.ts`, dans le navigateur.
 
 ```
 api/extraire.ts      analyse d'un mail par l'IA (fonction serverless)
