@@ -124,7 +124,10 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <div className="brand">
-          <span className="brand-mark" aria-hidden />
+          <svg className="brand-mark" viewBox="0 0 24 24" aria-hidden>
+            <rect width="24" height="24" rx="6" />
+            <path d="M6.5 12.5l3.5 3.5 7.5-8" />
+          </svg>
           <span>Suivi des candidatures</span>
         </div>
 
@@ -214,6 +217,23 @@ export default function App() {
         {view === "list" && <ApplicationList apps={apps} onOpen={open} />}
         {view === "board" && <Board apps={apps} onOpen={open} onMove={move} />}
       </main>
+
+      <footer className="footer">
+        <p>
+          Conçu et développé par <a href="https://yannmoukoulou.com">Yann Moukoulou</a>, étudiant en informatique à la
+          recherche d'une alternance en data et IA pour la rentrée 2027. React, TypeScript, Vite, Vitest, pdf.js et l'API
+          Claude, déployé sur Vercel.{" "}
+          <a href="https://github.com/mklyann/suivi-candidatures">Voir le code sur GitHub</a>
+        </p>
+        <p>
+          Vos candidatures restent dans ce navigateur, sans compte ni serveur. Effacer les données du navigateur les
+          supprime : pensez à{" "}
+          <button className="link" onClick={() => download(JSON.stringify(apps, null, 2), `candidatures-${stamp}.json`, "application/json")}>
+            télécharger une sauvegarde
+          </button>
+          .
+        </p>
+      </footer>
 
       {welcome && (
         <Welcome
