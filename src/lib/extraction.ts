@@ -4,7 +4,7 @@ import type { ApplicationDraft, Contract, InterviewFormat, Status } from "./type
 const GENERIC_DOMAINS =
   /^(gmail|googlemail|outlook|hotmail|live|yahoo|icloud|orange|free|sfr|laposte|wanadoo|proton|protonmail|indeed|linkedin|welcometothejungle|hellowork|jobteaser|apec|francetravail|pole-emploi|myworkday|myworkdayjobs|smartrecruiters|lever|greenhouse|teamtailor|workable|recruitee|taleo|successfactors|jobvite|notifications?|noreply|no-reply)$/i;
 
-const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+export const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 
 const STATUS_RULES: [Status, RegExp][] = [
   ["refusee", /malheureusement|pas (?:été )?retenue?|(?:ne pas|pas pu) donner suite|ne correspond pas|nous regrettons|d'autres candidat|autres profils/i],
@@ -13,7 +13,7 @@ const STATUS_RULES: [Status, RegExp][] = [
   ["envoyee", /bonne réception|bien reçu|accusé de réception|merci (?:pour|de) votre candidature|candidature a bien été/i],
 ];
 
-const CONTRACT_RULES: [Contract, RegExp][] = [
+export const CONTRACT_RULES: [Contract, RegExp][] = [
   ["Alternance", /alternance|alternant|apprentissage|apprenti/i],
   ["Stage", /\bstages?\b|stagiaire/i],
   ["CDI", /\bCDI\b/],
