@@ -101,7 +101,11 @@ export default function ApplicationList({ apps, onOpen }: Props) {
             </thead>
             <tbody>
               {visible.map((app) => (
-                <tr key={app.id} onClick={() => onOpen(app)} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && onOpen(app)}>
+                <tr key={app.id} onClick={() => onOpen(app)} tabIndex={0} onKeyDown={(e) => {
+                    if (e.key !== "Enter") return;
+                    e.preventDefault();
+                    onOpen(app);
+                  }}>
                   <td data-label="Entreprise">
                     <strong>{app.company}</strong>
                     <span className="muted small block">
