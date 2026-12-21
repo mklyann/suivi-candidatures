@@ -22,7 +22,8 @@ export function saveApplications(apps: Application[]) {
 export function parseApplications(raw: string): Application[] {
   const data = JSON.parse(raw);
   if (!Array.isArray(data)) throw new Error("Le fichier ne contient pas de liste de candidatures.");
-  return data.filter(isApplication);
+  // Les sauvegardes d'avant le champ source n'en ont pas.
+  return data.filter(isApplication).map((a) => ({ ...a, source: a.source ?? "" }));
 }
 
 function isApplication(value: unknown): value is Application {
