@@ -22,9 +22,13 @@ La vue par étapes range les candidatures en colonnes, de « À envoyer » à «
 | --- | --- |
 | ![Vue par étapes](docs/etapes.png) | ![Mobile](docs/mobile.png) |
 
+## Importer depuis un mail
+
+Dans « Nouvelle candidature », le bouton « Importer depuis un mail » remplit la fiche à partir d'un mail collé : une candidature envoyée, un accusé de réception, une convocation, un refus ou une offre. L'IA (Claude, d'Anthropic) relève l'entreprise, le poste, le contrat, le contact, les dates et le statut, et laisse vide ce que le mail ne dit pas. On relit la fiche avant de l'enregistrer.
+
 ## Où sont les données
 
-Dans votre navigateur. Il n'y a ni compte ni serveur. Pour changer d'ordinateur ou garder une copie, le menu « Importer / exporter » télécharge une sauvegarde, et l'export CSV s'ouvre dans Excel.
+Dans votre navigateur. Il n'y a pas de compte. Seul le texte d'un mail importé passe par le serveur, le temps de l'analyse, et il n'est pas conservé. Pour changer d'ordinateur ou garder une copie, le menu « Importer / exporter » télécharge une sauvegarde, et l'export CSV s'ouvre dans Excel.
 
 L'interface suit le thème clair ou sombre de votre système.
 
@@ -43,9 +47,12 @@ L'application s'ouvre sur http://localhost:5173 avec quelques candidatures d'exe
 
 ## Technique
 
-L'interface est en React et TypeScript, avec Vite pour le développement et le build. Le CSS est écrit à la main, sans bibliothèque. Vitest teste la logique : les statistiques, la détection des relances, l'export CSV et la lecture des sauvegardes.
+L'interface est en React et TypeScript, avec Vite pour le développement et le build. Le CSS est écrit à la main, sans bibliothèque. Vitest teste la logique : les statistiques, la détection des relances, l'export CSV, la lecture des sauvegardes et le contrôle des fiches renvoyées par l'IA.
+
+L'import par mail passe par une fonction serverless Vercel (`api/extraire.ts`) qui appelle l'API Claude avec une sortie JSON imposée, puis vérifie chaque champ avant de le renvoyer. Elle a besoin de la variable d'environnement `ANTHROPIC_API_KEY`. En local, `npm run dev` ne lance pas cette fonction : utilisez `vercel dev` pour la tester.
 
 ```
+api/extraire.ts      analyse d'un mail par l'IA (fonction serverless)
 src/
   lib/                 la logique, séparée de l'interface et testée
   components/          tableau de bord, liste, étapes, formulaire
@@ -62,7 +69,7 @@ Le projet se déploie tel quel sur Vercel.
 ## Prochaines étapes
 
 - un backend pour retrouver ses candidatures sur plusieurs appareils
-- l'import des réponses reçues dans la boîte mail
+- la lecture directe de la boîte mail (Gmail, Outlook), sans copier-coller
 - un rappel la veille d'un entretien
 
 Réalisé par [Yann Moukoulou](https://yannmoukoulou.com), étudiant en informatique, à la recherche d'une alternance pour la rentrée 2027.
