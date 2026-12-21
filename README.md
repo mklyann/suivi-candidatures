@@ -26,6 +26,10 @@ La vue par étapes range les candidatures en colonnes, de « À envoyer » à «
 
 Dans « Nouvelle candidature », le bouton « Importer depuis un mail » remplit la fiche à partir d'un mail collé : une candidature envoyée, un accusé de réception, une convocation, un refus ou une offre. L'application relève l'entreprise (d'après le domaine de l'email ou la formule « chez ... »), le poste, le contrat, le contact, la date et le format d'un entretien, et le statut d'après des formules comme « malheureusement » ou « vous rencontrer ». Cette lecture se fait dans le navigateur, sans IA et sans frais. Si une clé Claude est configurée sur le serveur, l'IA d'Anthropic prend le relais et comprend aussi les mails moins classiques. Dans les deux cas, on relit la fiche avant de l'enregistrer.
 
+## Importer sa liste Indeed ou Hellowork
+
+Si vous postulez déjà sur Indeed ou Hellowork, inutile de tout ressaisir. Ouvrez la page « Mes candidatures » du site, enregistrez-la en PDF depuis le navigateur (Imprimer, puis Enregistrer au format PDF), et choisissez « Importer un PDF Indeed ou Hellowork » dans le menu « Importer / exporter ». L'application retrouve le poste, l'entreprise, la ville, la date d'envoi et les refus, montre la liste avant de l'ajouter et ignore les candidatures déjà suivies. Le PDF est lu dans le navigateur et n'est envoyé nulle part.
+
 ## Où sont les données
 
 Dans votre navigateur. Il n'y a pas de compte. Un mail importé est lu dans le navigateur. Il ne passe par le serveur que si l'IA est activée, le temps de l'analyse, et il n'est pas conservé. Pour changer d'ordinateur ou garder une copie, le menu « Importer / exporter » télécharge une sauvegarde, et l'export CSV s'ouvre dans Excel.
