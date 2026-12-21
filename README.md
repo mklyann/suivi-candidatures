@@ -28,7 +28,7 @@ Dans « Nouvelle candidature », le bouton « Importer depuis un mail » remplit
 
 ## Importer sa liste Indeed ou Hellowork
 
-Si vous postulez déjà sur Indeed ou Hellowork, inutile de tout ressaisir. Ouvrez la page « Mes candidatures » du site, enregistrez-la en PDF depuis le navigateur (Imprimer, puis Enregistrer au format PDF), et choisissez « Importer un PDF Indeed ou Hellowork » dans le menu « Importer / exporter ». L'application retrouve le poste, l'entreprise, la ville, la date d'envoi et les refus, montre la liste avant de l'ajouter et ignore les candidatures déjà suivies. Le PDF est lu dans le navigateur et n'est envoyé nulle part.
+Si vous postulez déjà sur Indeed ou Hellowork, inutile de tout ressaisir. Sur Indeed, ouvrez « Mes emplois », onglet « Candidatures envoyées », et enregistrez la page en PDF depuis le navigateur (Imprimer, puis Enregistrer au format PDF). Sur Hellowork, téléchargez l'export PDF de vos candidatures. Choisissez ensuite « Importer un PDF Indeed ou Hellowork » dans le menu « Importer / exporter ». L'application retrouve le poste, l'entreprise, la ville, le contrat, la date d'envoi, les refus et le lien de l'offre Hellowork, montre la liste avant de l'ajouter et ignore les candidatures déjà suivies. Le PDF est lu dans le navigateur et n'est envoyé nulle part.
 
 ## Où sont les données
 
