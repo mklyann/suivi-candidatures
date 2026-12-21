@@ -34,6 +34,16 @@ Claire Martin`;
     expect(fiche).toMatchObject({ company: "Doctolib", status: "refusee", contract: "Stage", responseOn: today });
   });
 
+  it("trouve la ville sous ses formes courantes", () => {
+    expect(extractFromMail("Nous vous attendons dans nos locaux à Lyon pour un entretien.", today).location).toBe("Lyon");
+    expect(extractFromMail("Lieu : Boulogne-Billancourt", today).location).toBe("Boulogne-Billancourt");
+    expect(extractFromMail("Poste basé à Nantes (44), en visio sur Teams à Paris", today).location).toBe("Nantes");
+    expect(extractFromMail("Adresse : 12 rue Lafayette, 75009 Paris", today).location).toBe("Paris");
+    expect(extractFromMail("Entretien sur Teams à 14h", today).location).toBeUndefined();
+    expect(extractFromMail("Alternance à Neuilly-sur-Seine en CDI", today).location).toBe("Neuilly-sur-Seine");
+    expect(extractFromMail("Rendez-vous à La Défense demain", today).location).toBe("La Défense");
+  });
+
   it("reconnaît un accusé de réception et ne devine rien sans indice", () => {
     expect(extractFromMail("Nous avons bien reçu votre candidature.", today)).toEqual({ status: "envoyee", appliedOn: today });
     expect(extractFromMail("Bonjour, à bientôt.", today)).toEqual({});

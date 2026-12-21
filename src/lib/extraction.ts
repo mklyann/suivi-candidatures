@@ -60,12 +60,40 @@ function findDate(text: string, today: string): { date: string; time: string } |
   return { date, time };
 }
 
+const CITY = "((?:(?:La|Le|Les) )?[A-ZÀ-Ý][a-zà-ÿ']+(?:-(?:(?:sur|sous|en|lès|le|la|les|de)-)?[A-ZÀ-Ý][a-zà-ÿ']+)*)";
+const NOT_CITY = /^(Teams|Zoom|Google|Meet|Microsoft|LinkedIn|Indeed|Hellowork|Welcome|Bientôt|Votre|Vos|Nous|Vous|Madame|Monsieur|Bonjour)$/;
+
+// « Lieu : Lyon », « Nantes (44) », « 75009 Paris », ou « à Lyon », « basé à Lyon ».
+function findLocation(text: string): string | undefined {
+  const patterns = [
+    `(?:Lieu|Localisation|Ville)\\s*:\\s*${CITY}`,
+    `${CITY} \\(\\d{2,3}\\)`,
+    `\\b\\d{5} ${CITY}`,
+    `(?:^|\\s)(?:à|dans nos locaux de|nos bureaux de) ${CITY}`,
+  ];
+  for (const re of patterns) {
+    for (const m of text.matchAll(new RegExp(re, "g"))) {
+      if (!NOT_CITY.test(m[1])) return m[1];
+    }
+  }
+}
+
 export function extractFromMail(text: string, today: string): Partial<ApplicationDraft> {
   const fiche: Partial<ApplicationDraft> = {};
   const body = text.replace(/’/g, "'");
 
   const email = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/.exec(body)?.[0];
   if (email) fiche.email = email;
+
+  const source = (
+    [
+      [/indeed\./i, "Indeed"],
+      [/hellowork\./i, "Hellowork"],
+      [/linkedin\./i, "LinkedIn"],
+      [/welcometothejungle\./i, "Welcome to the Jungle"],
+    ] as const
+  ).find(([re]) => re.test(body))?.[1];
+  if (source) fiche.source = source;
 
   const company =
     (email && companyFromDomain(email)) ||
@@ -74,6 +102,9 @@ export function extractFromMail(text: string, today: string): Partial<Applicatio
 
   const position = /(?:poste|offre|candidature)\s+(?:de|d'|pour le poste de|au poste de)\s*([^,.\n;:!?()]{3,60}?)(?=\s+(?:chez|au sein|à|au|pour|en (?:alternance|stage|CDI|CDD))\b|[,.\n;:!?()]|$)/i.exec(body)?.[1];
   if (position) fiche.position = position.trim().replace(/^./, (c) => c.toUpperCase());
+
+  const location = findLocation(body);
+  if (location) fiche.location = location;
 
   const contract = first(CONTRACT_RULES, body);
   if (contract) fiche.contract = contract;
