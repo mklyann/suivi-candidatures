@@ -39,12 +39,12 @@ export default function Dashboard({ apps, onOpen, onShowAll, onCreate }: Props) 
     <div className="dashboard">
       <section className="kpis">
         <Kpi label="Candidatures envoyées" value={String(stats.sent)} hint={`${stats.total} au total`} />
-        <Kpi label="Taux de réponse" value={percent(stats.responseRate)} hint="entretien, offre ou refus" />
-        <Kpi label="Taux d'entretien" value={percent(stats.interviewRate)} hint="sur les envoyées" />
+        <Kpi label="Taux de réponse" value={percent(stats.responseRate)} hint={`${stats.answered} sur ${stats.sent} : entretien, offre ou refus`} />
+        <Kpi label="Taux d'entretien" value={percent(stats.interviewRate)} hint={`${stats.interviewed} sur ${stats.sent} envoyées`} />
         <Kpi
           label="Délai moyen de réponse"
           value={stats.averageResponseDays === null ? "-" : `${Math.round(stats.averageResponseDays)} j`}
-          hint="entre envoi et réponse"
+          hint={`entre envoi et réponse, sur ${stats.timedResponses} réponse${stats.timedResponses > 1 ? "s" : ""}`}
         />
       </section>
 
@@ -142,6 +142,29 @@ export default function Dashboard({ apps, onOpen, onShowAll, onCreate }: Props) 
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="panel span-2">
+        <header className="panel-head">
+          <h2>Réponses par canal</h2>
+        </header>
+        {stats.byChannel.length ? (
+          <ul className="hbars channels">
+            {stats.byChannel.map((c) => (
+              <li key={c.channel}>
+                <span>{c.channel}</span>
+                <div className="hbar-track">
+                  <div className="hbar" style={{ width: `${(c.answered / c.sent) * 100}%` }} />
+                </div>
+                <span className="hbar-value">
+                  {c.answered} sur {c.sent}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="empty">Aucune candidature envoyée pour l'instant.</p>
+        )}
       </section>
 
       <section className="panel span-2">
