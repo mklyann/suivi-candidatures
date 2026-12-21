@@ -1,47 +1,36 @@
 # Suivi des candidatures
 
-**Démo en ligne : [suivi-candidatures-ivory.vercel.app](https://suivi-candidatures-ivory.vercel.app)** — données d'exemple, rien à installer.
+Une application web pour savoir où on en est dans sa recherche d'alternance, de stage ou d'emploi : à qui on a écrit, quand, qui a répondu et quels entretiens approchent.
 
-**Arrêtez de chercher dans vos mails à qui vous avez déjà postulé.**
+Je l'ai construite en préparant ma rentrée 2027, quand j'ai commencé à ne plus savoir quelle entreprise j'avais relancée ni pour quel contrat j'avais postulé.
 
-Quand on cherche une alternance, on envoie des dizaines de candidatures. Au bout de deux semaines, plus personne ne sait où il en est : l'entreprise a-t-elle répondu ? C'était pour un stage ou une alternance ? L'entretien, c'est mardi ou mercredi ? Et ce recruteur, il faudrait le relancer, mais à quelle adresse ?
-
-J'ai vécu exactement ça en préparant ma rentrée 2027. Mon tableur Excel ne suffisait plus, alors j'ai construit l'outil que j'aurais voulu avoir dès le départ.
+Démo en ligne, avec des données d'exemple et rien à installer : https://suivi-candidatures-ivory.vercel.app
 
 ![Tableau de bord](docs/tableau-de-bord.png)
 
-## Ce que ça change au quotidien
+## Ce qu'elle fait
 
-**Vous voyez tout d'un coup d'œil.** En ouvrant l'application, vous savez combien de candidatures sont parties, combien ont reçu une réponse, combien ont débouché sur un entretien et combien de temps les entreprises mettent en moyenne à répondre. Plus besoin de compter à la main.
+Le tableau de bord donne le nombre de candidatures envoyées, la part qui a reçu une réponse, la part qui a mené à un entretien et le délai moyen de réponse des entreprises. Les prochains entretiens s'affichent en haut, avec la date, l'heure et le format (téléphone, visio, sur place ou test technique).
 
-**Vous n'oubliez plus aucun entretien.** Les prochains rendez-vous s'affichent en haut, avec la date, l'heure et le format : téléphone, visio, sur place ou test technique.
+Une candidature sans réponse depuis dix jours apparaît dans « Relances à faire ». Le bouton « Relancer par mail » ouvre votre messagerie avec un message de relance déjà rédigé et adressé au contact enregistré.
 
-**Vous relancez au bon moment, sans effort.** Une candidature reste sans réponse depuis dix jours ? Elle remonte toute seule dans « Relances à faire ». Un clic sur « Relancer par mail » ouvre votre messagerie avec un message poli déjà rédigé, adressé au bon contact. Il ne reste qu'à relire et envoyer.
+Chaque candidature garde l'entreprise, le poste, la ville, le lien de l'offre, l'email et le nom du recruteur, les dates d'envoi et de réponse, et vos notes. Elle a aussi un type de contrat (alternance, stage, CDI ou CDD), ce qui permet de filtrer la liste.
 
-**Vous suivez chaque candidature comme un dossier.** Entreprise, poste, ville, lien de l'offre, email et nom du recruteur, date d'envoi, date de réponse, notes personnelles : tout est au même endroit.
+La vue par étapes range les candidatures en colonnes, de « À envoyer » à « Refusée ». Quand un recruteur rappelle, on fait glisser la carte dans « Entretien ». La liste complète a une recherche et des filtres par contrat et par statut. Tout marche aussi sur téléphone.
 
-**Vous savez ce que vous cherchez.** Alternance, stage, CDI ou CDD : chaque candidature a son type de contrat, et vous pouvez filtrer en un clic pour ne voir que ce qui compte en ce moment.
+| Vue par étapes | Sur téléphone |
+| --- | --- |
+| ![Vue par étapes](docs/etapes.png) | ![Mobile](docs/mobile.png) |
 
-## Trois façons de regarder vos candidatures
+## Où sont les données
 
-| Le tableau de bord | Les étapes | Sur téléphone |
-| --- | --- | --- |
-| Les chiffres, les entretiens à venir et les relances. | Une colonne par étape. On fait glisser une carte de « Envoyée » à « Entretien » quand le recruteur rappelle. | Tout fonctionne aussi dans le métro, entre deux cours. |
-| ![Tableau de bord](docs/tableau-de-bord.png) | ![Vue par étapes](docs/etapes.png) | ![Mobile](docs/mobile.png) |
+Dans votre navigateur. Il n'y a ni compte ni serveur. Pour changer d'ordinateur ou garder une copie, le menu « Données » télécharge une sauvegarde, et l'export CSV s'ouvre dans Excel.
 
-Et une liste complète, avec une recherche et des filtres par contrat et par statut, pour retrouver n'importe quelle candidature en deux secondes.
+L'interface suit le thème clair ou sombre de votre système.
 
-## Vos données restent chez vous
+## Lancer le projet
 
-Pas d'inscription, pas de compte, pas de serveur qui stocke votre recherche d'emploi. Tout est enregistré dans votre navigateur. Vous voulez changer d'ordinateur ou garder une copie ? Une sauvegarde se télécharge en un clic, et un export CSV s'ouvre directement dans Excel.
-
-L'interface passe en thème sombre si votre ordinateur l'est.
-
-## L'essayer en deux minutes
-
-**Démo en ligne : [suivi-candidatures-ivory.vercel.app](https://suivi-candidatures-ivory.vercel.app)** — données d'exemple, rien à installer.
-
-Pour lancer le projet en local, il faut [Node.js](https://nodejs.org) installé, puis :
+Avec [Node.js](https://nodejs.org) installé :
 
 ```bash
 git clone https://github.com/mklyann/suivi-candidatures.git
@@ -50,16 +39,11 @@ npm install
 npm run dev
 ```
 
-Ouvrez http://localhost:5173. Quelques candidatures d'exemple sont déjà là pour découvrir l'outil ; le menu « Données » permet de tout effacer pour repartir de zéro.
+L'application s'ouvre sur http://localhost:5173 avec quelques candidatures d'exemple. Le menu « Données » permet de tout effacer.
 
-## Comment c'est fait
+## Technique
 
-J'ai choisi des outils modernes mais sans surcharge :
-
-- **React** et **TypeScript** pour l'interface, avec des types stricts qui évitent les erreurs bêtes
-- **Vite** pour un démarrage instantané en développement
-- **Vitest** pour tester la logique qui compte : les statistiques, la détection des relances, l'export et la lecture des sauvegardes
-- du **CSS écrit à la main**, sans bibliothèque, pour garder le contrôle sur le rendu
+L'interface est en React et TypeScript, avec Vite pour le développement et le build. Le CSS est écrit à la main, sans bibliothèque. Vitest teste la logique : les statistiques, la détection des relances, l'export CSV et la lecture des sauvegardes.
 
 ```
 src/
@@ -75,12 +59,10 @@ npm run build    # prépare la version de production
 
 Le projet se déploie tel quel sur Vercel.
 
-## La suite
+## Prochaines étapes
 
-- synchroniser ses candidatures entre plusieurs appareils grâce à un vrai backend
-- importer automatiquement les réponses reçues dans sa boîte mail
-- recevoir un rappel la veille d'un entretien
+- un backend pour retrouver ses candidatures sur plusieurs appareils
+- l'import des réponses reçues dans la boîte mail
+- un rappel la veille d'un entretien
 
----
-
-Réalisé par [Yann Moukoulou](https://portoflio-site-phi.vercel.app), étudiant en informatique à la recherche d'une alternance pour la rentrée 2027.
+Réalisé par [Yann Moukoulou](https://yannmoukoulou.com), étudiant en informatique, à la recherche d'une alternance pour la rentrée 2027.
