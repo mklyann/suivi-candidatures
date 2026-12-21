@@ -24,7 +24,7 @@ La vue par étapes range les candidatures en colonnes, de « À envoyer » à «
 
 ## Où sont les données
 
-Dans votre navigateur. Il n'y a ni compte ni serveur. Pour changer d'ordinateur ou garder une copie, le menu « Données » télécharge une sauvegarde, et l'export CSV s'ouvre dans Excel.
+Dans votre navigateur. Il n'y a ni compte ni serveur. Pour changer d'ordinateur ou garder une copie, le menu « Importer / exporter » télécharge une sauvegarde, et l'export CSV s'ouvre dans Excel.
 
 L'interface suit le thème clair ou sombre de votre système.
 
@@ -39,7 +39,7 @@ npm install
 npm run dev
 ```
 
-L'application s'ouvre sur http://localhost:5173 avec quelques candidatures d'exemple. Le menu « Données » permet de tout effacer.
+L'application s'ouvre sur http://localhost:5173 avec quelques candidatures d'exemple. Le menu « Importer / exporter » permet de tout effacer ou de recharger les exemples.
 
 ## Technique
 
