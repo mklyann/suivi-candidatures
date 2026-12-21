@@ -12,9 +12,11 @@ Démo en ligne, avec des données d'exemple et rien à installer : https://suivi
 
 Le tableau de bord donne le nombre de candidatures envoyées, la part qui a reçu une réponse, la part qui a mené à un entretien et le délai moyen de réponse des entreprises. Les prochains entretiens s'affichent en haut, avec la date, l'heure et le format (téléphone, visio, sur place ou test technique).
 
+Les taux sont affichés avec leurs effectifs (« 3 sur 5 »), parce qu'un pourcentage calculé sur cinq envois ne veut pas dire grand-chose seul. Le panneau « Réponses par canal » compare les sites d'offres : combien de candidatures envoyées par chacun, et combien ont reçu une réponse.
+
 Une candidature sans réponse depuis dix jours apparaît dans « Relances à faire ». Le bouton « Relancer par mail » ouvre votre messagerie avec un message de relance déjà rédigé et adressé au contact enregistré.
 
-Chaque candidature garde l'entreprise, le poste, la ville, le lien de l'offre, l'email et le nom du recruteur, les dates d'envoi et de réponse, et vos notes. Elle a aussi un type de contrat (alternance, stage, CDI ou CDD), ce qui permet de filtrer la liste.
+Chaque candidature garde l'entreprise, le poste, la ville, le lien de l'offre, le site où on l'a trouvée (LinkedIn, Indeed, site de l'entreprise...), l'email et le nom du recruteur, les dates d'envoi et de réponse, et vos notes. Elle a aussi un type de contrat (alternance, stage, CDI ou CDD), ce qui permet de filtrer la liste.
 
 La vue par étapes range les candidatures en colonnes, de « À envoyer » à « Refusée ». Quand un recruteur rappelle, on fait glisser la carte dans « Entretien ». La liste complète a une recherche et des filtres par contrat et par statut. Tout marche aussi sur téléphone.
 
@@ -24,7 +26,7 @@ La vue par étapes range les candidatures en colonnes, de « À envoyer » à «
 
 ## Importer depuis un mail
 
-Dans « Nouvelle candidature », le bouton « Importer depuis un mail » remplit la fiche à partir d'un mail collé : une candidature envoyée, un accusé de réception, une convocation, un refus ou une offre. L'application relève l'entreprise (d'après le domaine de l'email ou la formule « chez ... »), le poste, le contrat, le contact, la date et le format d'un entretien, et le statut d'après des formules comme « malheureusement » ou « vous rencontrer ». Cette lecture se fait dans le navigateur, sans IA et sans frais. Si une clé Claude est configurée sur le serveur, l'IA d'Anthropic prend le relais et comprend aussi les mails moins classiques. Dans les deux cas, on relit la fiche avant de l'enregistrer.
+Dans « Nouvelle candidature », le bouton « Importer depuis un mail » remplit la fiche à partir d'un mail collé : une candidature envoyée, un accusé de réception, une convocation, un refus ou une offre. L'application relève l'entreprise (d'après le domaine de l'email ou la formule « chez ... »), le poste, le contrat, le contact, la date et le format d'un entretien, et le statut d'après des formules comme « malheureusement » ou « vous rencontrer ». Cette lecture se fait dans le navigateur, sans IA et sans frais. Si une clé Claude est configurée sur le serveur, un second bouton « Envoyer à l'IA » apparaît, et la fenêtre dit clairement que le texte partira alors chez Anthropic. Le mail n'est jamais envoyé sans ce clic. Dans les deux cas, on relit la fiche avant de l'enregistrer.
 
 ## Importer sa liste Indeed ou Hellowork
 
@@ -32,9 +34,23 @@ Si vous postulez déjà sur Indeed ou Hellowork, inutile de tout ressaisir. Sur 
 
 ## Où sont les données
 
-Dans votre navigateur. Il n'y a pas de compte. Un mail importé est lu dans le navigateur. Il ne passe par le serveur que si l'IA est activée, le temps de l'analyse, et il n'est pas conservé. Pour changer d'ordinateur ou garder une copie, le menu « Importer / exporter » télécharge une sauvegarde, et l'export CSV s'ouvre dans Excel.
+Dans votre navigateur. Il n'y a pas de compte. Un mail importé est lu dans le navigateur. Il ne passe par le serveur que si vous cliquez sur « Envoyer à l'IA », le temps de l'analyse, et il n'est pas conservé. Le bas de chaque page rappelle qu'effacer les données du navigateur supprime les candidatures, avec un lien pour télécharger une sauvegarde. Pour changer d'ordinateur ou garder une copie, le menu « Importer / exporter » télécharge une sauvegarde, et l'export CSV s'ouvre dans Excel.
 
 L'interface suit le thème clair ou sombre de votre système.
+
+## Choix techniques
+
+- Pas de compte, pas de base de données. Les candidatures restent dans le `localStorage` du navigateur. Pour une démo publique, c'est la seule façon de laisser chacun tester avec ses vraies données sans que je les stocke.
+- Des règles avant l'IA. La lecture des mails repose sur des expressions régulières (domaine de l'expéditeur, formules de refus ou de convocation, dates en français). C'est gratuit, instantané et rien ne sort du navigateur. L'IA ne sert que si on la demande.
+- Les PDF lus sur place. pdf.js extrait le texte avec la position de chaque mot. Pour Indeed, chaque carte se termine par « Mettre à jour le statut ». Pour Hellowork, l'export est un tableau dont les cellules tiennent sur plusieurs lignes : chaque mot est rangé dans sa colonne d'après sa position horizontale. Les deux formats ont été réglés sur de vrais exports.
+- Une sortie contrôlée pour l'IA. La fonction serverless impose un schéma JSON à Claude, puis vérifie chaque champ (format d'email, de date, valeurs autorisées) avant de le renvoyer.
+
+## Limites
+
+- Les données ne suivent pas d'un appareil à l'autre, sauf en passant par une sauvegarde.
+- La lecture sans IA rate les formulations inhabituelles, et l'entreprise prend le nom du domaine de l'email, sans accents.
+- L'import PDF dépend de la mise en page d'Indeed et de Hellowork : si l'un d'eux la change, il faudra adapter les règles.
+- La limite de 20 analyses par heure de la fonction IA est gardée en mémoire et repart à zéro à chaque redémarrage du serveur.
 
 ## Lancer le projet
 
