@@ -70,6 +70,11 @@ function tooMany(ip: string) {
 
 const reply = (status: number, body: unknown) => Response.json(body, { status });
 
+// Dit au navigateur si l'IA est disponible, pour qu'il l'annonce avant tout envoi.
+export function GET() {
+  return reply(200, { ia: Boolean(process.env.ANTHROPIC_API_KEY) });
+}
+
 export async function POST(request: Request) {
   if (!process.env.ANTHROPIC_API_KEY) return reply(501, { error: "L'IA n'est pas configurée sur ce serveur." });
   if (tooMany(request.headers.get("x-forwarded-for")?.split(",")[0] ?? "inconnu")) {
