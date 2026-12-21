@@ -8,23 +8,29 @@ interface Props {
   apps: Application[];
   onOpen: (app: Application) => void;
   onShowAll: () => void;
+  onCreate?: () => void;
 }
 
 const percent = (v: number) => `${Math.round(v * 100)} %`;
 
-export default function Dashboard({ apps, onOpen, onShowAll }: Props) {
+export default function Dashboard({ apps, onOpen, onShowAll, onCreate }: Props) {
   const stats = computeStats(apps);
   const interviews = upcomingInterviews(apps);
   const followUps = apps.filter((a) => needsFollowUp(a));
   const weeks = weeklyActivity(apps);
-  const maxWeek = Math.max(1, ...weeks.map((w) => w.count));
+  const maxWeek = Math.max(4, ...weeks.map((w) => w.count));
   const maxContract = Math.max(1, ...Object.values(stats.byContract));
 
   if (apps.length === 0) {
     return (
       <section className="empty">
         <h2>Aucune candidature pour l'instant</h2>
-        <p>Ajoutez votre première candidature avec le bouton « Nouvelle candidature ».</p>
+        <p>Notez chaque candidature envoyée pour suivre les réponses, les entretiens et les relances.</p>
+        {onCreate && (
+          <button className="btn primary" onClick={onCreate}>
+            Ajouter une candidature
+          </button>
+        )}
       </section>
     );
   }
