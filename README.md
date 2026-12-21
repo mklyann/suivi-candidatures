@@ -47,7 +47,7 @@ npm install
 npm run dev
 ```
 
-L'application s'ouvre sur http://localhost:5173 avec quelques candidatures d'exemple. Le menu « Importer / exporter » permet de tout effacer ou de recharger les exemples.
+L'application s'ouvre sur http://localhost:5173 avec quelques candidatures d'exemple et une carte de bienvenue qui propose une visite guidée en quatre étapes. Le menu « Importer / exporter » permet de tout effacer ou de recharger les exemples.
 
 ## Technique
 
