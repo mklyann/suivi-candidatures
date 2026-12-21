@@ -28,6 +28,28 @@ export default function ApplicationForm({ initial, onSave, onClose, onDelete }: 
   const [draft, setDraft] = useState<ApplicationDraft>(() => toDraft(initial));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const dialog = useRef<HTMLFormElement>(null);
+  const [mail, setMail] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
+  const [importError, setImportError] = useState("");
+
+  async function importMail() {
+    setImporting(true);
+    setImportError("");
+    try {
+      const res = await fetch("/api/extraire", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mail }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error ?? "L'import a échoué.");
+      setDraft((d) => ({ ...d, ...data.fiche }));
+      setMail(null);
+    } catch (err) {
+      setImportError(err instanceof Error && err.message !== "Failed to fetch" ? err.message : "Serveur injoignable.");
+    }
+    setImporting(false);
+  }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -99,11 +121,41 @@ export default function ApplicationForm({ initial, onSave, onClose, onDelete }: 
         </header>
 
         <div className="modal-body">
+          {!initial && mail === null && (
+            <button type="button" className="import-toggle" onClick={() => setMail("")}>
+              Importer depuis un mail
+              <span className="muted small">Collez un mail de candidature, de convocation ou de réponse pour remplir la fiche.</span>
+            </button>
+          )}
+          {!initial && mail !== null && (
+            <div className="import-box">
+              <label className="field">
+                <span className="field-label">Texte du mail</span>
+                <textarea
+                  rows={6}
+                  value={mail}
+                  onChange={(e) => setMail(e.target.value)}
+                  placeholder="Collez ici l'objet, l'expéditeur et le corps du mail"
+                  autoFocus
+                />
+              </label>
+              <p className="muted small">Le texte est envoyé à l'IA d'Anthropic pour être analysé. Vérifiez la fiche avant d'enregistrer.</p>
+              {importError && <p className="field-error">{importError}</p>}
+              <div className="import-actions">
+                <button type="button" className="btn ghost" onClick={() => setMail(null)}>
+                  Annuler
+                </button>
+                <button type="button" className="btn primary" onClick={importMail} disabled={importing || mail.trim().length < 30}>
+                  {importing ? "Analyse en cours..." : "Remplir la fiche"}
+                </button>
+              </div>
+            </div>
+          )}
           <fieldset>
             <legend>Le poste</legend>
             <div className="grid-2">
               <Field label="Entreprise" error={errors.company}>
-                <input value={draft.company} onChange={(e) => set("company", e.target.value)} autoFocus />
+                <input value={draft.company} onChange={(e) => set("company", e.target.value)} autoFocus={mail === null} />
               </Field>
               <Field label="Poste" error={errors.position}>
                 <input value={draft.position} onChange={(e) => set("position", e.target.value)} />
