@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Application, Status, STATUS_LABELS, STATUSES } from "../lib/types";
 import { formatDate, formatDateTime } from "../lib/dates";
 import { needsFollowUp } from "../lib/insights";
@@ -12,6 +12,17 @@ interface Props {
 export default function Board({ apps, onOpen, onMove }: Props) {
   const [dragged, setDragged] = useState<string | null>(null);
   const [over, setOver] = useState<Status | null>(null);
+  const [moved, setMoved] = useState<string | null>(null);
+
+  // la carte change de colonne, donc React la recrée : on lui rend le focus
+  useEffect(() => {
+    if (moved) document.querySelector<HTMLElement>(`[data-id="${moved}"]`)?.focus();
+  }, [apps, moved]);
+
+  function step(id: string, to: Status) {
+    onMove(id, to);
+    setMoved(id);
+  }
 
   return (
     <section className="board">
@@ -21,6 +32,7 @@ export default function Board({ apps, onOpen, onMove }: Props) {
           <div
             key={status}
             className={`column${over === status ? " drop" : ""}`}
+            style={{ ["--c" as string]: `var(--s-${status})` }}
             onDragOver={(e) => {
               e.preventDefault();
               setOver(status);
@@ -55,6 +67,18 @@ export default function Board({ apps, onOpen, onMove }: Props) {
                     setOver(null);
                   }}
                   onClick={() => onOpen(app)}
+                  tabIndex={0}
+                  data-id={app.id}
+                  aria-label={`${app.company}, ${app.position}. Entrée pour ouvrir, flèches gauche et droite pour changer d'étape.`}
+                  onKeyDown={(e) => {
+                    const i = STATUSES.indexOf(status);
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      onOpen(app);
+                    }
+                    else if (e.key === "ArrowLeft" && i > 0) step(app.id, STATUSES[i - 1]);
+                    else if (e.key === "ArrowRight" && i < STATUSES.length - 1) step(app.id, STATUSES[i + 1]);
+                  }}
                 >
                   <div className="card-top">
                     <strong>{app.company}</strong>
