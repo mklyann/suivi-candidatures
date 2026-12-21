@@ -962,6 +962,107 @@ legend {
   from { opacity: 0; transform: translateY(12px) scale(0.98); }
 }
 
+/* Accueil et visite guidée */
+
+.welcome {
+  width: min(500px, 100%);
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  padding: 28px;
+  animation: rise 0.2s ease;
+}
+
+.welcome h2 {
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+
+.welcome-steps {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0;
+  display: grid;
+  gap: 14px;
+}
+
+.welcome-steps li {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 12px;
+}
+
+.welcome-steps li > span {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.welcome-steps p {
+  font-size: 14px;
+}
+
+.welcome-actions,
+.tour-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.tour-hole {
+  position: fixed;
+  z-index: 50;
+  border-radius: 10px;
+  box-shadow: 0 0 0 9999px rgba(10, 14, 22, 0.45), 0 0 0 3px var(--accent);
+  pointer-events: none;
+  transition: all 0.25s ease;
+}
+
+.tour-tip {
+  position: fixed;
+  z-index: 51;
+  background: var(--surface);
+  border-radius: 14px;
+  box-shadow: var(--shadow-lg);
+  padding: 18px;
+}
+
+.tour-tip h2 {
+  font-size: 17px;
+  margin: 4px 0 6px;
+}
+
+.tour-tip > p.muted:not(.small) {
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+.tour-dots {
+  display: flex;
+  gap: 6px;
+  margin-right: auto;
+}
+
+.tour-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--border);
+}
+
+.tour-dots i.on {
+  width: 18px;
+  background: var(--accent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
