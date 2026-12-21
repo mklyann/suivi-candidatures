@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Application, emptyDraft } from "./lib/types";
-import { parseJobBoardText, pdfToText } from "./lib/jobBoards";
+import { parseJobBoard, pdfItems } from "./lib/jobBoards";
 import { toCsv } from "./lib/csv";
 import { parseApplications } from "./lib/storage";
 import { todayIso } from "./lib/dates";
@@ -77,10 +77,10 @@ export default function App() {
     setMenuOpen(false);
     try {
       const known = new Set(apps.map((a) => `${a.company}|${a.position}`.toLowerCase()));
-      const found = parseJobBoardText(await pdfToText(file), todayIso());
+      const found = parseJobBoard(await pdfItems(file), todayIso());
       const fresh = found.filter((f) => !known.has(`${f.company}|${f.position}`.toLowerCase()));
       if (!found.length) {
-        alert("Aucune candidature trouvée. Enregistrez en PDF la page « Mes candidatures » d'Indeed ou de Hellowork depuis le navigateur (Imprimer, puis Enregistrer au format PDF).");
+        alert("Aucune candidature trouvée. Pour Indeed, enregistrez en PDF la page « Mes emplois », onglet « Candidatures envoyées » (Imprimer, puis Enregistrer au format PDF). Pour Hellowork, utilisez l'export PDF de vos candidatures.");
       } else if (!fresh.length) {
         alert(`Les ${found.length} candidatures de ce PDF sont déjà dans la liste.`);
       } else {
