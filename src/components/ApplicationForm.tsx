@@ -9,6 +9,8 @@ import {
   STATUS_LABELS,
   STATUSES,
 } from "../lib/types";
+import { todayIso } from "../lib/dates";
+import { extractFromMail } from "../lib/extraction";
 import { followUpMailto } from "../lib/mail";
 
 interface Props {
@@ -31,10 +33,13 @@ export default function ApplicationForm({ initial, onSave, onClose, onDelete }: 
   const [mail, setMail] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState("");
+  const [importNote, setImportNote] = useState("");
 
   async function importMail() {
     setImporting(true);
     setImportError("");
+    let fiche: Partial<ApplicationDraft> | undefined;
+    let failed = false;
     try {
       const res = await fetch("/api/extraire", {
         method: "POST",
@@ -42,11 +47,21 @@ export default function ApplicationForm({ initial, onSave, onClose, onDelete }: 
         body: JSON.stringify({ mail }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error ?? "L'import a échoué.");
-      setDraft((d) => ({ ...d, ...data.fiche }));
+      if (res.ok && data.fiche) fiche = data.fiche;
+      // Une erreur venue de l'IA est montrée ; sans IA configurée (501) ou sans serveur, on lit le mail ici.
+      else if (data.error && res.status !== 501) {
+        setImportError(data.error);
+        failed = true;
+      }
+    } catch {
+      // Pas de serveur (npm run dev, hors ligne) : on lit le mail dans le navigateur.
+    }
+    if (!fiche && !failed) fiche = extractFromMail(mail ?? "", todayIso());
+    if (fiche) {
+      const found = Object.keys(fiche).length;
+      setDraft((d) => ({ ...d, ...fiche }));
+      setImportNote(found ? `${found} champ${found > 1 ? "s" : ""} rempli${found > 1 ? "s" : ""} depuis le mail. Vérifiez-les avant d'enregistrer.` : "Rien de reconnu dans ce mail. Remplissez la fiche à la main.");
       setMail(null);
-    } catch (err) {
-      setImportError(err instanceof Error && err.message !== "Failed to fetch" ? err.message : "Serveur injoignable.");
     }
     setImporting(false);
   }
@@ -139,7 +154,7 @@ export default function ApplicationForm({ initial, onSave, onClose, onDelete }: 
                   autoFocus
                 />
               </label>
-              <p className="muted small">Le texte est envoyé à l'IA d'Anthropic pour être analysé. Vérifiez la fiche avant d'enregistrer.</p>
+              <p className="muted small">Le mail est lu dans votre navigateur. Si l'IA est activée sur ce site, il est envoyé à Claude (Anthropic) pour une analyse plus fine.</p>
               {importError && <p className="field-error">{importError}</p>}
               <div className="import-actions">
                 <button type="button" className="btn ghost" onClick={() => setMail(null)}>
@@ -151,6 +166,7 @@ export default function ApplicationForm({ initial, onSave, onClose, onDelete }: 
               </div>
             </div>
           )}
+          {importNote && mail === null && <p className="muted small">{importNote}</p>}
           <fieldset>
             <legend>Le poste</legend>
             <div className="grid-2">
