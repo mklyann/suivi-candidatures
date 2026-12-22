@@ -6,6 +6,8 @@ Je l'ai construite en préparant ma rentrée 2027, quand j'ai commencé à ne pl
 
 Démo en ligne, avec des données d'exemple et rien à installer : https://suivi-candidatures-ivory.vercel.app
 
+Les autres projets sont sur mon portfolio, https://yannmoukoulou.com, dont [ÉchoDevis](https://relance-devis-inky.vercel.app), qui relance les devis restés sans réponse avec la même logique : des règles d'abord, l'IA seulement quand elle apporte quelque chose.
+
 ![Tableau de bord](docs/tableau-de-bord.png)
 
 ## Ce qu'elle fait
@@ -48,7 +50,7 @@ L'interface suit le thème clair ou sombre de votre système.
 ## Limites
 
 - Les données ne suivent pas d'un appareil à l'autre, sauf en passant par une sauvegarde.
-- La lecture sans IA rate les formulations inhabituelles, et l'entreprise prend le nom du domaine de l'email, sans accents.
+- La lecture sans IA rate les formulations inhabituelles. Quand le mail n'écrit pas le nom de l'entreprise en toutes lettres, elle prend le nom du domaine de l'email, sans accents.
 - L'import PDF dépend de la mise en page d'Indeed et de Hellowork : si l'un d'eux la change, il faudra adapter les règles.
 - La limite de 20 analyses par heure de la fonction IA est gardée en mémoire et repart à zéro à chaque redémarrage du serveur.
 
@@ -63,28 +65,53 @@ npm install
 npm run dev
 ```
 
-L'application s'ouvre sur http://localhost:5173 avec quelques candidatures d'exemple et une carte de bienvenue qui propose une visite guidée en quatre étapes. Le menu « Importer / exporter » permet de tout effacer ou de recharger les exemples.
+L'application s'ouvre sur http://localhost:5173 avec six candidatures d'exemple, marquées « Exemple », et une carte de bienvenue qui propose une visite guidée en quatre étapes. Le bouton « Commencer avec mes données » retire les exemples et garde les fiches ajoutées à la main.
 
-## Technique
+## Architecture
 
-L'interface est en React et TypeScript, avec Vite pour le développement et le build. Le CSS est écrit à la main, sans bibliothèque. Vitest teste la logique : les statistiques, la détection des relances, l'export CSV, la lecture des sauvegardes, la lecture des mails et le contrôle des fiches renvoyées par l'IA.
-
-L'import par mail passe par une fonction serverless Vercel (`api/extraire.ts`) qui appelle l'API Claude avec une sortie JSON imposée, puis vérifie chaque champ avant de le renvoyer. Elle ne sert que si la variable d'environnement `ANTHROPIC_API_KEY` est définie. Sinon, ou en local avec `npm run dev`, le mail est lu par `src/lib/extraction.ts`, dans le navigateur.
+Tout tourne dans le navigateur, sauf l'appel facultatif à Claude.
 
 ```
-api/extraire.ts      analyse d'un mail par l'IA (fonction serverless)
-src/
-  lib/                 la logique, séparée de l'interface et testée
-  components/          tableau de bord, liste, étapes, formulaire
-  useApplications.ts   l'état de l'application et la sauvegarde
+src/components/      tableau de bord, liste, étapes, formulaire, visite guidée
+src/useApplications.ts   l'état de l'application, enregistré dans le localStorage
+src/lib/             la logique, sans React, testée à part
+  extraction.ts        lecture d'un mail par règles
+  jobBoards.ts         lecture des PDF Indeed et Hellowork (positions des mots)
+  insights.ts          taux, délais, relances, réponses par canal
+  storage.ts, csv.ts   sauvegarde, restauration, export Excel
+api/extraire.ts      fonction serverless Vercel : Claude avec sortie JSON imposée
 ```
+
+Un mail collé passe d'abord par `extraction.ts`. Il n'est envoyé à `api/extraire.ts` que si l'utilisateur clique sur « Envoyer à l'IA », et seulement si la variable `ANTHROPIC_API_KEY` est définie sur Vercel. Un PDF est lu par pdf.js, découpé par `jobBoards.ts`, puis montré avant l'ajout.
+
+## Tests
+
+24 tests Vitest, sur la logique et la fonction serverless :
+
+- `extraction.test.ts` (5) : convocation, refus, accusé de réception, ville, casse du nom d'entreprise, domaines des sites d'offres ignorés
+- `jobBoards.test.ts` (3) : page Indeed coupée par un saut de page, tableau Hellowork aux cellules sur plusieurs lignes, PDF sans rapport
+- `insights.test.ts` (11) : relances après dix jours, brouillons exclus des envois, taux, délai moyen, réponses par canal, entretiens à venir
+- `storage.test.ts` (2) et `csv.test.ts` (1) : entrées invalides écartées d'une sauvegarde, cellules CSV échappées
+- `api/extraire.test.ts` (2) : la réponse de l'IA est revérifiée champ par champ, les valeurs hors format sont rejetées
+
+Les deux formats PDF ont été réglés sur mes propres exports : 31 candidatures sur 31 lues sur Indeed, 16 sur 16 sur Hellowork.
 
 ```bash
 npm test         # lance les tests
 npm run build    # prépare la version de production
 ```
 
-Le projet se déploie tel quel sur Vercel.
+## Ce que j'ai appris
+
+Des règles bien choisies couvrent la plupart des mails de recrutement. Les formules sont répétitives (« malheureusement », « vous rencontrer », « accusé de réception »), et une expression régulière les trouve sans coût ni délai. J'ai gardé le modèle en secours, pour les formulations que les règles ratent, parce qu'un appel payant pour chaque mail n'avait pas de sens sur un outil gratuit.
+
+Quand on appelle un modèle, il faut contrôler ce qu'il renvoie. Le schéma JSON imposé ne suffit pas : la fonction revérifie chaque champ avant de le passer à l'interface.
+
+Les PDF ne contiennent pas de tableau, seulement des mots posés à des coordonnées. Pour Hellowork, j'ai dû ranger chaque mot dans sa colonne d'après sa position horizontale, puis recoller les cellules écrites sur plusieurs lignes.
+
+Importer, c'est aussi dédoublonner. Un import PDF compare l'entreprise et le poste, sans tenir compte des majuscules, et ignore ce qui est déjà suivi. La règle est simple et a ses limites : un même poste renommé par le recruteur passera pour une nouvelle candidature.
+
+Enfin, une démo publique doit dire ce qui est faux. Les fiches d'exemple sont étiquetées, et un bouton les retire pour commencer avec ses propres données.
 
 ## Prochaines étapes
 
