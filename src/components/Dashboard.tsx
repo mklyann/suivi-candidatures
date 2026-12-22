@@ -12,6 +12,7 @@ interface Props {
 }
 
 const percent = (v: number) => `${Math.round(v * 100)} %`;
+const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 
 export default function Dashboard({ apps, onOpen, onShowAll, onCreate }: Props) {
   const stats = computeStats(apps);
@@ -37,6 +38,19 @@ export default function Dashboard({ apps, onOpen, onShowAll, onCreate }: Props) 
 
   return (
     <div className="dashboard">
+      <header className="hero">
+        <h1>
+          {plural(stats.sent, "candidature envoyée", "candidatures envoyées")}, {plural(stats.answered, "réponse", "réponses")}.
+        </h1>
+        <p className="muted">
+          {interviews[0]
+            ? `Prochain entretien : ${interviews[0].company}, ${new Date(interviews[0].interviewAt).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}.`
+            : followUps.length
+              ? `${plural(followUps.length, "relance", "relances")} à faire cette semaine.`
+              : "Aucun entretien prévu pour l'instant."}
+        </p>
+      </header>
+
       <section className="kpis">
         <Kpi label="Candidatures envoyées" value={String(stats.sent)} hint={`${stats.total} au total`} />
         <Kpi label="Taux de réponse" value={percent(stats.responseRate)} hint={`${stats.answered} sur ${stats.sent} : entretien, offre ou refus`} />
