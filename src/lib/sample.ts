@@ -108,6 +108,15 @@ const drafts: ApplicationDraft[] = [
   },
 ];
 
+const key = (a: { company: string; position: string }) => `${a.company}|${a.position}`;
+const byKey = new Map(drafts.map((d) => [key(d), d]));
+
+export const isSample = (a: Application) => byKey.has(key(a));
+
+// Les exemples enregistrés avant l'ajout du champ source n'en ont pas.
+export const withSampleSource = (a: Application): Application =>
+  a.source ? a : { ...a, source: byKey.get(key(a))?.source ?? "" };
+
 export function sampleApplications(): Application[] {
   const now = new Date().toISOString();
   return drafts.map((d) => ({ ...d, id: newId(), createdAt: now, updatedAt: now }));
