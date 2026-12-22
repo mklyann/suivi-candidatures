@@ -4,7 +4,7 @@ import { parseJobBoard, pdfItems } from "./lib/jobBoards";
 import { toCsv } from "./lib/csv";
 import { parseApplications } from "./lib/storage";
 import { todayIso } from "./lib/dates";
-import { sampleApplications } from "./lib/sample";
+import { isSample, sampleApplications } from "./lib/sample";
 import { useApplications } from "./useApplications";
 import Dashboard from "./components/Dashboard";
 import ApplicationList from "./components/ApplicationList";
@@ -70,6 +70,12 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [removed]);
 
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [view]);
+
+  const samples = apps.filter(isSample).length;
+
   const open = (app: Application) => setEditing({ mode: "edit", app });
 
   function download(content: string, name: string, type: string) {
@@ -122,6 +128,17 @@ export default function App() {
 
   return (
     <div className="app">
+      <div className="signature">
+        <p>
+          Un projet de Yann Moukoulou, en recherche d'alternance en data et IA pour la rentrée 2027.
+        </p>
+        <nav aria-label="Liens de l'auteur">
+          <a href="https://yannmoukoulou.com">Portfolio</a>
+          <a href="https://github.com/mklyann/suivi-candidatures">GitHub</a>
+          <a href="https://linkedin.com/in/yann-moukoulou">LinkedIn</a>
+          <a href="https://yannmoukoulou.com/CV_Yann_MOUKOULOU.pdf">CV</a>
+        </nav>
+      </div>
       <header className="topbar">
         <div className="brand">
           <svg className="brand-mark" viewBox="0 0 24 24" aria-hidden>
@@ -213,6 +230,23 @@ export default function App() {
       </header>
 
       <main className="content">
+        {samples > 0 && (
+          <div className="sample-note">
+            <p>
+              Les fiches marquées Exemple sont fictives : elles servent à essayer l'outil.
+            </p>
+            <button
+              className="btn ghost"
+              onClick={() => {
+                if (confirm(`Retirer les ${samples} fiches d'exemple ? Vos propres candidatures sont gardées.`)) {
+                  setApps((list) => list.filter((a) => !isSample(a)));
+                }
+              }}
+            >
+              Commencer avec mes données
+            </button>
+          </div>
+        )}
         {view === "dashboard" && <Dashboard apps={apps} onOpen={open} onShowAll={() => setView("list")} onCreate={() => setEditing({ mode: "new" })} />}
         {view === "list" && <ApplicationList apps={apps} onOpen={open} />}
         {view === "board" && <Board apps={apps} onOpen={open} onMove={move} />}
