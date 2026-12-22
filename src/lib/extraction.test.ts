@@ -26,6 +26,12 @@ Claire Martin`;
     });
   });
 
+  it("garde la casse du nom d'entreprise écrite dans le mail", () => {
+    const mail = "De : rh@testdata.fr\nMerci pour votre candidature chez TestData.";
+    expect(extractFromMail(mail, today).company).toBe("TestData");
+    expect(extractFromMail("De : rh@testdata.fr\nMerci.", today).company).toBe("Testdata");
+  });
+
   it("reconnaît un refus et ignore les domaines de sites d'offres", () => {
     const fiche = extractFromMail(
       "noreply@welcometothejungle.com\nMalheureusement, nous ne pouvons pas donner suite à votre candidature chez Doctolib pour le stage.",
