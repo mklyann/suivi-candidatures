@@ -3,6 +3,7 @@ import { computeStats, needsFollowUp, upcomingInterviews, weeklyActivity } from 
 import { daysBetween, formatDate, formatDateTime, relativeDays } from "../lib/dates";
 import { followUpMailto } from "../lib/mail";
 import StatusBadge from "./StatusBadge";
+import { isSample } from "../lib/sample";
 
 interface Props {
   apps: Application[];
@@ -80,7 +81,10 @@ export default function Dashboard({ apps, onOpen, onShowAll, onCreate }: Props) 
                     </span>
                   </div>
                   <div className="row-main">
-                    <strong>{app.company}</strong>
+                    <strong>
+                      {app.company}
+                      {isSample(app) && <span className="tag-sample">Exemple</span>}
+                    </strong>
                     <span className="muted">
                       {app.position} · {formatDateTime(app.interviewAt)}
                     </span>
@@ -106,7 +110,10 @@ export default function Dashboard({ apps, onOpen, onShowAll, onCreate }: Props) 
             {followUps.map((app) => (
               <li key={app.id} className="follow-up">
                 <button className="link" onClick={() => onOpen(app)}>
-                  <strong>{app.company}</strong>
+                  <strong>
+                    {app.company}
+                    {isSample(app) && <span className="tag-sample">Exemple</span>}
+                  </strong>
                   <span className="muted small">
                     envoyée le {formatDate(app.appliedOn)}, sans réponse depuis {daysBetween(app.appliedOn, new Date())} jours
                   </span>
@@ -196,7 +203,10 @@ export default function Dashboard({ apps, onOpen, onShowAll, onCreate }: Props) 
               <li key={app.id}>
                 <button className="row" onClick={() => onOpen(app)}>
                   <div className="row-main">
-                    <strong>{app.company}</strong>
+                    <strong>
+                      {app.company}
+                      {isSample(app) && <span className="tag-sample">Exemple</span>}
+                    </strong>
                     <span className="muted">
                       {app.position} · {app.contract}
                     </span>
