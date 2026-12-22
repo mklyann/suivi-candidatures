@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { Application, ApplicationDraft, Status } from "./lib/types";
 import { loadApplications, newId, saveApplications } from "./lib/storage";
-import { sampleApplications } from "./lib/sample";
+import { sampleApplications, withSampleSource } from "./lib/sample";
 import { todayIso as today } from "./lib/dates";
 
 export function useApplications() {
-  const [apps, setApps] = useState<Application[]>(() => loadApplications() ?? sampleApplications());
+  const [apps, setApps] = useState<Application[]>(
+    () => loadApplications()?.map(withSampleSource) ?? sampleApplications(),
+  );
 
   useEffect(() => saveApplications(apps), [apps]);
 
