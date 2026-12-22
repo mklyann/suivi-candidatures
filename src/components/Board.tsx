@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Application, Status, STATUS_LABELS, STATUSES } from "../lib/types";
 import { formatDate, formatDateTime } from "../lib/dates";
 import { needsFollowUp } from "../lib/insights";
+import { isSample } from "../lib/sample";
 
 interface Props {
   apps: Application[];
@@ -81,7 +82,10 @@ export default function Board({ apps, onOpen, onMove }: Props) {
                   }}
                 >
                   <div className="card-top">
-                    <strong>{app.company}</strong>
+                    <strong>
+                      {app.company}
+                      {isSample(app) && <span className="tag-sample">Exemple</span>}
+                    </strong>
                     <span className="pill">{app.contract}</span>
                   </div>
                   <p className="card-position">{app.position}</p>
@@ -96,7 +100,7 @@ export default function Board({ apps, onOpen, onMove }: Props) {
                     {needsFollowUp(app) && <span className="flag">À relancer</span>}
                   </div>
                   <label className="move-select" onClick={(e) => e.stopPropagation()}>
-                    <span className="sr-only">Déplacer vers</span>
+                    <span>Déplacer vers</span>
                     <select value={status} onChange={(e) => onMove(app.id, e.target.value as Status)}>
                       {STATUSES.map((s) => (
                         <option key={s} value={s}>
