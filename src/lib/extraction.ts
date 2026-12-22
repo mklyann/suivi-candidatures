@@ -30,10 +30,13 @@ const FORMAT_RULES: [InterviewFormat, RegExp][] = [
 const pad = (n: number) => String(n).padStart(2, "0");
 const first = <T>(rules: [T, RegExp][], text: string) => rules.find(([, re]) => re.test(text))?.[0];
 
-function companyFromDomain(email: string): string {
+function companyFromDomain(email: string, body: string): string {
   const labels = email.split("@")[1].toLowerCase().split(".");
   const name = labels.length > 2 && /^(co|com)$/.test(labels[labels.length - 2]) ? labels[labels.length - 3] : labels[labels.length - 2];
   if (!name || GENERIC_DOMAINS.test(name)) return "";
+  // Le mail écrit souvent le nom avec sa vraie casse (TestData) : on la reprend.
+  const written = new RegExp(`(?<![\\w@.À-ÿ])${name.replace(/-/g, "[\\s-]?")}(?![\\wÀ-ÿ]|\\.\\w)`, "i").exec(body);
+  if (written) return written[0];
   return name
     .split("-")
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
@@ -96,7 +99,7 @@ export function extractFromMail(text: string, today: string): Partial<Applicatio
   if (source) fiche.source = source;
 
   const company =
-    (email && companyFromDomain(email)) ||
+    (email && companyFromDomain(email, body)) ||
     /(?:chez|au sein (?:de|d'|du)|l'équipe)\s+([A-ZÀ-Ý][\w&-]+(?:\s[A-ZÀ-Ý][\w&-]+)?)/.exec(body)?.[1];
   if (company) fiche.company = company;
 
