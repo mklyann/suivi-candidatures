@@ -3,6 +3,7 @@ import { Application, Contract, CONTRACTS, Status, STATUS_LABELS, STATUSES } fro
 import { formatDate, formatDateTime } from "../lib/dates";
 import { needsFollowUp } from "../lib/insights";
 import StatusBadge from "./StatusBadge";
+import { isSample } from "../lib/sample";
 
 type Sort = "recent" | "oldest" | "company" | "interview";
 
@@ -108,6 +109,7 @@ export default function ApplicationList({ apps, onOpen }: Props) {
                   }}>
                   <td data-label="Entreprise">
                     <strong>{app.company}</strong>
+                    {isSample(app) && <span className="tag-sample">Exemple</span>}
                     <span className="muted small block">
                       {app.position}
                       {app.location && ` · ${app.location}`}
